@@ -1,7 +1,8 @@
 import type { Hooks, Inputs } from '@getlang/lib'
 import { execute as exec } from './execute.js'
 
-export { factory, memodag, node } from './memodag.js'
+export type { ArtifactsOf } from './memodag.js'
+export { snapshot, factory, stage } from './memodag.js'
 export type { Registry } from './registry/index.js'
 export { createRegistry } from './registry/index.js'
 export { buildKey } from './registry/instance.js'

@@ -7,7 +7,6 @@ import type { ReduceVisitor } from '@getlang/walker'
 import { reduce, ScopeTracker } from '@getlang/walker'
 import type { Execute } from './calls.js'
 import { callModifier, callModule } from './calls.js'
-import { memodag } from './memodag.js'
 import { createRegistry } from './registry/index.js'
 import type { RuntimeValue } from './value.js'
 import { assert, materialize } from './value.js'
@@ -26,7 +25,7 @@ export async function execute(
   mainInputs: Inputs,
   hooks: Hooks,
 ) {
-  const registry = memodag(createRegistry(hooks)).graph
+  const registry = createRegistry(hooks)
   const scope = new ScopeTracker<RuntimeValue>()
 
   const executeModule: Execute = async (module, contextType, inputs) => {

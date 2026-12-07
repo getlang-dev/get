@@ -2,6 +2,7 @@ import type { TypeInfo } from '@getlang/ast'
 import { Type } from '@getlang/ast'
 import { invariant, ValueTypeError } from '@getlang/lib/errors'
 import { inference } from '@getlang/parser'
+import { stage } from '../memodag.js'
 import type { ModifierPipeline } from './modifier.ts'
 import type { ModulePipeline } from './module.ts'
 
@@ -46,25 +47,24 @@ export function instancePipeline(
   load: () => ModulePipeline,
   contextType?: TypeInfo,
 ) {
-  return {
-    async types(): ReturnType<typeof inference> {
-      const { program } = await load().desugar()
-      return inference(program, {
-        contextType,
-        async getModifier(mod) {
-          const entry = await loadModifier(mod).load()
-          invariant(entry, `Unable to locate modifier: ${mod}`)
-          return { returnType: entry.returnType }
-        },
-        async getModule(module) {
-          const { isMacro } = await loadModule(module).parse()
-          return { isMacro }
-        },
-        async getInstance(module, contextType) {
-          const { returnType } = await loadInstance(module, contextType).types()
-          return { returnType }
-        },
-      })
-    },
-  }
+  const types = stage(async (): ReturnType<typeof inference> => {
+    const { program } = await load().desugar()
+    return inference(program, {
+      contextType,
+      async getModifier(mod) {
+        const entry = await loadModifier(mod).load()
+        invariant(entry, `Unable to locate modifier: ${mod}`)
+        return { returnType: entry.returnType }
+      },
+      async getModule(module) {
+        const { isMacro } = await loadModule(module).parse()
+        return { isMacro }
+      },
+      async getInstance(module, contextType) {
+        const { returnType } = await loadInstance(module, contextType).types()
+        return { returnType }
+      },
+    })
+  })
+  return { types }
 }
