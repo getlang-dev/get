@@ -7,6 +7,6 @@ jobs:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
-      - run: bun --filter @getlang/parser compile
+      - run: bun run --filter @getlang/parser compile
       - run: bun lint
       - run: bun test

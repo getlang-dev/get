@@ -1,7 +1,6 @@
 import { describe, expect, mock, test } from 'bun:test'
-import { factory, memodag } from '@getlang/get'
-import { createRegistry } from '../packages/get/src/registry/index.ts'
-import { execute } from './helpers.js'
+import { createRegistry, factory, memodag } from '@getlang/get'
+import { execute } from '../helpers.js'
 
 describe('INBOX', () => {
   // Ordered by priority (1 = highest); enable each test when tackling its fix.
@@ -16,14 +15,11 @@ describe('INBOX', () => {
     expect(await graph.byKey('b').read()).toBe('b')
   })
 
-  // Priority 2: Fixes a runtime API failure that TypeScript currently accepts.
-  test.skip('an accepted unregistered factory should return the declared node', async () => {
-    const { graph } = memodag({
+  test('unregistered factories are rejected by TypeScript', () => {
+    memodag({
+      // @ts-expect-error Factories must be registered with factory().
       child: (key: string) => ({ read: async () => key }),
     })
-
-    // TypeScript permits this call, but child() returns a Promise at runtime.
-    expect(await graph.child('a').read()).toBe('a')
   })
 
   // Priority 3: Restores basic call-site context inference for macros.

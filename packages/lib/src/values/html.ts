@@ -4,6 +4,7 @@ import xpath from '@getlang/xpath'
 import { selectAll, selectOne } from 'css-select'
 import { parse as parseCss } from 'css-what'
 import type { AnyHtmlNode } from 'domhandler'
+import { isDocument, isTag } from 'domhandler'
 import { textContent } from 'domutils'
 import { parse as parse5 } from 'parse5'
 import { adapter } from 'parse5-htmlparser2-tree-adapter'
@@ -62,6 +63,9 @@ const selectCss = (el: AnyHtmlNode, selector: string, expand: boolean) => {
 }
 
 export const select = (el: AnyHtmlNode, selector: string, expand: boolean) => {
+  if (!isTag(el) && !isDocument(el)) {
+    return new NullSelection(selector)
+  }
   return /^(\/|\.\/)/.test(selector)
     ? selectXpath(el, selector, expand)
     : selectCss(el, selector, expand)

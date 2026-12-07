@@ -18,11 +18,11 @@
     "test"
   ],
   "devDependencies": {
-    "@biomejs/biome": "^2.6.8",
-    "@changesets/changelog-github": "^1.0.1",
-    "@changesets/cli": "^3.0.3",
+    "@biomejs/biome": "^2.6.10",
+    "@changesets/changelog-github": "^2.0.1",
+    "@changesets/cli": "^3.1.0",
     "@types/bun": "^1.4.5",
-    "knip": "^6.48.0",
+    "knip": "^6.52.0",
     "sherif": "^1.13.0",
     "typescript": "^7.0.2"
   },

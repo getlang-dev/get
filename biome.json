@@ -5,7 +5,8 @@
     "includes": [
       "packages/**/*",
       "test/**/*",
-      "!packages/parser/src/grammar.ts"
+      "!packages/parser/src/grammar.ts",
+      "!inbox.spec.ts"
     ]
   },
   "assist": {

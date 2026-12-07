@@ -17,8 +17,13 @@ export type Fetch = (url: string, opts: RequestInit) => MaybePromise<Response>
 export const SELSYN = true
 
 async function testIdempotency(source: string) {
-  const print1 = print(await desugar(parse(source)))
-  const print2 = print(await desugar(parse(print1)))
+  async function pass(input: string): Promise<string> {
+    let ast = parse(input)
+    ast = await desugar(ast)
+    return print(ast)
+  }
+  const print1 = await pass(source)
+  const print2 = await pass(print1)
   expect(print2).toEqual(print1)
 }
 

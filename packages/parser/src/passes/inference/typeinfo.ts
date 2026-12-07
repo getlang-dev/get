@@ -11,6 +11,7 @@ import { ScopeTracker, transform } from '@getlang/walker'
 import { isEqual, toPath } from 'lodash-es'
 import { render, tx } from '../../utils.js'
 import type { InferenceOptions } from './inference.js'
+import { addLinkSelectors } from './links.js'
 
 function unwrap(typeInfo: TypeInfo) {
   switch (typeInfo.type) {
@@ -204,23 +205,16 @@ export async function resolveTypes(ast: Program, options: InferenceOptions) {
       return { ...node, typeInfo }
     },
 
-    async ModifierExpr(node) {
-      const modTypeMap: Record<string, TypeInfo> = {
-        html: { type: Type.Html },
-        js: { type: Type.Js },
-        json: { type: Type.Value },
-        link: { type: Type.Value },
-        headers: { type: Type.Headers },
-        cookies: { type: Type.Cookies },
-      }
-      const mod = node.modifier.value
-      let typeInfo = modTypeMap[mod]
-      if (!typeInfo) {
+    ModifierExpr: {
+      enter(node) {
+        addLinkSelectors(node, scope.context?.typeInfo.type)
+      },
+      async exit(node) {
+        const mod = node.modifier.value
         const { returnType } = await options.getModifier(mod)
-        typeInfo = returnType
-      }
-      invariant(typeInfo, 'Modifier type lookup failed')
-      return { ...node, typeInfo }
+        invariant(returnType, 'Modifier type lookup failed')
+        return { ...node, typeInfo: returnType }
+      },
     },
 
     async ModuleExpr(node) {

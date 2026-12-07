@@ -23,8 +23,7 @@ export async function callModifier(
   }
   try {
     const { mod } = spec
-    const options = { ...args, _raw: context?.data }
-    return await mod(ctx, options)
+    return await mod(ctx, args)
   } catch (e) {
     if (e instanceof RuntimeError) {
       throw e

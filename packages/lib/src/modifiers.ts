@@ -1,7 +1,7 @@
 import type { ScalarType } from '@getlang/ast'
 import { Type } from '@getlang/ast'
 import type { Modifier, ModifierSpec } from '@getlang/lib'
-import { invariant, NullSelection } from './core/errors'
+import { invariant } from './core/errors.js'
 import * as cookies from './values/cookies.js'
 import * as html from './values/html.js'
 import * as js from './values/js.js'
@@ -9,22 +9,10 @@ import * as json from './values/json.js'
 
 const link: ModifierSpec = {
   modifier(context, options) {
-    const { base } = options
-    invariant(typeof base === 'string', '@link requires base url')
-
-    let url = context
-    if (options._raw instanceof html.Element) {
-      const attr = html.selectXpath(
-        options._raw,
-        'self::a/@href | self::img/@src',
-        false,
-      )
-      if (!(attr instanceof NullSelection)) {
-        url = html.materialize(attr as any)
-      }
-    }
+    const { base, select } = options
+    const url = select || context
     invariant(typeof url === 'string', '@link context must be string')
-
+    invariant(typeof base === 'string', '@link requires base url')
     return new URL(url, base).toString()
   },
   useContext: true,

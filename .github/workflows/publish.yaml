@@ -20,7 +20,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: bun install -g npm@latest
       - run: bun install --frozen-lockfile
-      - run: bun --filter @getlang/parser compile
+      - run: bun run --filter @getlang/parser compile
       - uses: changesets/action@v2.1.2
         with:
           pr-title: 'chore: version packages'
